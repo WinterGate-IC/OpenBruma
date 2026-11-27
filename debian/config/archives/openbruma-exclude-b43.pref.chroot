@@ -1,0 +1,4 @@
+Package: firmware-b43-installer firmware-b43legacy-installer
+Pin: release *
+Pin-Priority: -1
+Explanation: These legacy Broadcom packages download firmware in their postinst. OpenBruma ships firmware-brcm80211 instead and must build offline-deterministically.
