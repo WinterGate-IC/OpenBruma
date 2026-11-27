@@ -21,5 +21,5 @@ lb config noauto \
   --mirror-binary "http://deb.debian.org/debian" \
   --mirror-chroot-security "http://security.debian.org/debian-security" \
   --mirror-binary-security "http://security.debian.org/debian-security" \
-  --apt-options "--yes --no-install-recommends" \
+  --apt-options "--yes --no-install-recommends -o Acquire::Retries=8" \
   --keyring-packages "debian-archive-keyring"
