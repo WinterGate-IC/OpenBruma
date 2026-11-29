@@ -55,6 +55,9 @@ collective's own tooling.
 Releases are published on the
 [Releases page](https://github.com/WinterGate-IC/OpenBruma/releases).
 
+The full, unsplit ISO is also available directly at
+**https://wintergate.org/openbruma/**.
+
 Each release provides:
 
 - `openbruma-amd64.hybrid.iso.part-*` — the ISO split into 250 MB parts
