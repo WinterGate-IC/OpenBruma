@@ -1,0 +1,7 @@
+#!/bin/sh
+# Run as root by NetworkManager when an interface comes up.
+[ "$2" = "up" ] || exit 0
+IW=/sbin/iw
+[ -x "$IW" ] || IW=/usr/sbin/iw
+[ -x "$IW" ] || exit 0
+"$IW" dev "$1" set power_save off 2>/dev/null || true

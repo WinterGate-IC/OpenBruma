@@ -92,6 +92,8 @@ cat > /etc/NetworkManager/conf.d/00-openbruma.conf <<'EOF'
 plugins=ifupdown,keyfile
 [ifupdown]
 managed=true
+[connectivity]
+uri=
 [device]
 wifi.scan-rand-mac-address=no
 [connection]

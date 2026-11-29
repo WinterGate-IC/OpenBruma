@@ -111,8 +111,8 @@ gnupg
 apt-transport-https
 
 # Firmware (redistribution permitted; see docs/LICENSES.md)
-firmware-linux
-firmware-linux-nonfree
+firmware-linux-free
+firmware-amd-graphics
 firmware-iwlwifi
 firmware-realtek
 firmware-atheros

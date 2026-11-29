@@ -1,0 +1,37 @@
+#!/bin/sh
+echo "OpenBruma Wi-Fi doctor"
+echo "======================"
+echo "kernel: $(uname -r)"
+echo "date:   $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+echo
+echo "-- radios (rfkill) --"
+rfkill list 2>/dev/null || echo "rfkill unavailable"
+echo
+echo "-- NetworkManager --"
+nmcli -t -f RUNNING general 2>/dev/null || echo "nmcli unavailable"
+echo "active connections:"
+nmcli -t -f NAME,TYPE,DEVICE connection show --active 2>/dev/null || true
+echo
+echo "-- interfaces --"
+ip -brief link 2>/dev/null
+echo
+echo "-- wireless detail --"
+for dev in $(ls /sys/class/net 2>/dev/null); do
+  if [ -d "/sys/class/net/$dev/wireless" ]; then
+    echo "device: $dev"
+    iw dev "$dev" info 2>/dev/null || true
+    iw dev "$dev" get power_save 2>/dev/null || true
+    iw dev "$dev" link 2>/dev/null | head -12
+    echo "driver: $(readlink -f /sys/class/net/$dev/device/driver 2>/dev/null | xargs basename 2>/dev/null)"
+    echo
+  fi
+done
+echo "-- regdomain --"
+iw reg get 2>/dev/null | head -6
+echo
+echo "-- recent kernel messages (wifi/driver) --"
+dmesg 2>/dev/null | grep -iE 'iwl|rtw|rtl|wifi|wlan|firmware|rfkill' | tail -15
+echo
+echo "Tip: if drops persist, run 'sudo openbruma-wifi-doctor' and check the driver line."
+echo "     Disable Bluetooth coexistence only on 2.4 GHz cards that drop."
+EOF
