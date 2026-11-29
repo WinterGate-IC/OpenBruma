@@ -11,7 +11,7 @@ Releases publish the full ISO when the upload succeeds, and always provide a
 - `REASSEMBLE.txt` — short instructions
 
 Final ISO SHA-256:
-`ae5c93bdbbcabf5e72b61d7896984a695b656683cb14db9c1c670ab65a579008`
+`9244c009e15c388b32ee3bc418dba851ea865bea0f5980634be33d21ac359853`
 
 ## Reassemble (Linux/macOS)
 
@@ -32,4 +32,4 @@ Get-FileHash openbruma-amd64.hybrid.iso -Algorithm SHA256
 ```
 
 The final hash must match
-`ae5c93bdbbcabf5e72b61d7896984a695b656683cb14db9c1c670ab65a579008`.
+`9244c009e15c388b32ee3bc418dba851ea865bea0f5980634be33d21ac359853`.

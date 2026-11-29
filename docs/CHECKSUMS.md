@@ -3,7 +3,7 @@
 ## Debian edition (current)
 
 openbruma-amd64.hybrid.iso
-SHA-256: ae5c93bdbbcabf5e72b61d7896984a695b656683cb14db9c1c670ab65a579008
+SHA-256: 9244c009e15c388b32ee3bc418dba851ea865bea0f5980634be33d21ac359853
 Size: ~2.5 GB
 Base: Debian 13 (trixie) x86_64
 Installer: Calamares — Guided, Custom and USB/Virtual Machine
