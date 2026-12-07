@@ -19,10 +19,10 @@ done
 
 # Replace the auto-generated Debian splash images with our branded art.
 if [ -f ../config/bootloaders/syslinux_common/splash.png ]; then
-  cp -f ../config/bootloaders/syslinux_common/splash.png isolinux/splash.png
+  mkdir -p isolinux && cp -f ../config/bootloaders/syslinux_common/splash.png isolinux/splash.png
 fi
 if [ -f ../config/bootloaders/grub-pc/live-theme/background.png ]; then
-  cp -f ../config/bootloaders/grub-pc/live-theme/background.png boot/grub/splash.png
+  mkdir -p boot/grub && cp -f ../config/bootloaders/grub-pc/live-theme/background.png boot/grub/splash.png
 fi
 
 # Auto-boot after 5 seconds (syslinux uses tenths of a second).

@@ -41,7 +41,7 @@ audio, browsers, office apps and the OSINT/OPSEC suites are there on first boot.
 | **OSINT & Investigation** | Maigret, Holehe, Blackbird, Sherlock, h8mail, Social Analyzer, Toutatis, Instaloader, waymore, SploitScan, plus nmap, masscan, whois, dnsrecon, gobuster, Wireshark/tshark, exiftool, mat2, binwalk, SleuthKit and forensics-all |
 | **OPSEC** | AnonSurf (CLI and graphical), bundled Tor Browser, Tor + torsocks, Nyx, OnionShare, Proxychains, KeePassXC, BleachBit, MAT2, MAC Changer, secure-delete |
 | **Dev / scripting** | Python 3 with pip, venv and pipx; an isolated `/opt/osint` environment with normal command wrappers |
-| **Hardware** | UEFI (Secure Boot shim) and legacy BIOS, VirtualBox/VMware/QEMU guest tools, x86_64 only |
+| **Hardware** | UEFI (Secure Boot shim) and legacy BIOS (amd64), UEFI (arm64), VirtualBox/VMware/QEMU guest tools, x86_64 + arm64 |
 | **Performance** | zram swap, earlyoom, preload, irqbalance and a tuned desktop profile |
 
 The **WIC Apps** menu (UmbraForge, VoiceForge, Ominis OSINT, Coeus OSINT
@@ -60,7 +60,7 @@ The full, unsplit ISO is also available directly at
 
 Each release provides:
 
-- `openbruma-amd64.hybrid.iso.part-*` — the ISO split into 250 MB parts
+- `openbruma-<arch>.hybrid.iso.part-*` - the ISO split into 250 MB parts (`amd64` or `arm64`)
   (GitHub caps each release asset at 2 GiB and the image is ~2.5 GB), plus
 - `SHA256SUMS.debian`, `SHA256SUMS.parts` and `REASSEMBLE.txt`.
 
@@ -68,8 +68,9 @@ Verify before booting:
 
 ```sh
 cat openbruma-amd64.hybrid.iso.part-* > openbruma-amd64.hybrid.iso
+# (for arm64, use the arm64 part names)
 sha256sum -c SHA256SUMS.parts
-sha256sum openbruma-amd64.hybrid.iso   # see SHA256SUMS.debian
+sha256sum openbruma-<arch>.hybrid.iso   # see SHA256SUMS.debian
 ```
 
 Write the image with `dd`, balenaEtcher, Rufus (DD mode) or Ventoy. The ISO is
@@ -142,10 +143,10 @@ Case Capsule is tamper-evident documentation, not a certified forensic product.
 
 ## Base and compatibility
 
-- **Base:** Debian 13 "trixie", x86_64, built reproducibly with `live-build`.
-- **Kernel:** Debian `linux-image-amd64` (6.12 series).
+- **Base:** Debian 13 "trixie", x86_64/arm64, built reproducibly with `live-build`.
+- **Kernel:** Debian `linux-image` (6.12 series) for the target arch (`amd64`/`arm64`).
 - **Boot:** UEFI with the Debian shim (Secure Boot) and legacy BIOS.
-- **Architecture:** 64-bit only. A future *OpenBruma Legacy* edition for 32-bit
+- **Architecture:** 64-bit `amd64` and `arm64` images. A future *OpenBruma Legacy* edition for 32-bit
   machines is planned; the old Arch-based prototype is kept under `archiso/`
   for reference only.
 
@@ -156,6 +157,7 @@ Case Capsule is tamper-evident documentation, not a certified forensic product.
 Full instructions: [`docs/DEBIAN.md`](docs/DEBIAN.md). Summary:
 
 ```sh
+# amd64 image
 apt-get install live-build debootstrap squashfs-tools xorriso \
   isolinux syslinux-common grub-efi-amd64-bin grub-pc-bin mtools dosfstools
 
@@ -163,6 +165,14 @@ cp -a OpenBruma /root/OpenBruma
 REPO_DIR=/root/OpenBruma \
 BUILD_DIR=/root/openbruma-debian-build \
 OUT_DIR=/root/openbruma-debian-out \
+bash /root/OpenBruma/debian/build.sh
+
+# arm64 image (on an arm64 host/chroot, or amd64 with qemu-user-static + binfmt-support)
+apt-get install live-build debootstrap squashfs-tools xorriso \
+  grub-efi-arm64-bin mtools dosfstools qemu-user-static binfmt-support
+ARCH=arm64 REPO_DIR=/root/OpenBruma \
+BUILD_DIR=/root/openbruma-debian-build-arm64 \
+OUT_DIR=/root/openbruma-debian-out-arm64 \
 bash /root/OpenBruma/debian/build.sh
 ```
 

@@ -1,12 +1,23 @@
-# OpenBruma checksums
+﻿# OpenBruma checksums
 
-## Debian edition (current)
+## v0.4.1 (Debian edition, arm64)
+
+openbruma-arm64.hybrid.iso
+SHA-256: 9d5d9e2d289ecb0b99b08391f5a92f0df340a1097aabfc8751766364dd929c52
+Size: ~2.4 GB
+Base: Debian 13 (trixie) arm64
+Installer: Calamares (Guided, Custom and USB/Virtual Machine)
+Desktop: XFCE + LightDM, OpenBruma neon theme, custom application menu
+Root account: root / openbruma
+Live account: openbruma / openbruma
+
+## v0.4.0 (Debian edition, amd64)
 
 openbruma-amd64.hybrid.iso
 SHA-256: 9244c009e15c388b32ee3bc418dba851ea865bea0f5980634be33d21ac359853
 Size: ~2.5 GB
 Base: Debian 13 (trixie) x86_64
-Installer: Calamares — Guided, Custom and USB/Virtual Machine
+Installer: Calamares �?" Guided, Custom and USB/Virtual Machine
 Desktop: XFCE + LightDM, OpenBruma neon theme, custom application menu
 Root account: root / openbruma
 Live account: openbruma / openbruma

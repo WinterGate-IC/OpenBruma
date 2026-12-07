@@ -3,9 +3,16 @@
 # Run inside a Debian chroot (bookworm) with live-build installed.
 set -euo pipefail
 
+ARCH="${ARCH:-amd64}"
+export OPENBRUMA_ARCH="$ARCH"
 REPO_DIR="${REPO_DIR:-/root/OpenBruma}"
 BUILD_DIR="${BUILD_DIR:-/root/openbruma-debian-build}"
 OUT_DIR="${OUT_DIR:-/root/openbruma-debian-out}"
+
+case "$ARCH" in
+  amd64|arm64) ;;
+  *) echo "Unsupported ARCH: $ARCH (supported: amd64, arm64)" >&2; exit 1 ;;
+esac
 
 if [ ! -d "$REPO_DIR/debian" ]; then
   echo "debian/ profile not found under $REPO_DIR" >&2
@@ -41,16 +48,16 @@ cp "$REPO_DIR/branding/openbruma-logo.svg" config/includes.chroot/usr/share/pixm
 
 # Run live-build
 lb clean --purge || true
-lb build 2>&1 | tee /tmp/openbruma-debian-build.log
+lb build 2>&1 | tee "/tmp/openbruma-debian-build-${ARCH}.log"
 
 # Collect ISO
 ISO=$(ls -1 *.iso 2>/dev/null | head -1 || true)
 if [ -z "$ISO" ]; then
-  echo "No ISO produced; see /tmp/openbruma-debian-build.log" >&2
+  echo "No ISO produced; see /tmp/openbruma-debian-build-${ARCH}.log" >&2
   exit 1
 fi
 cp "$ISO" "$OUT_DIR/"
 cd "$OUT_DIR"
-ls -lh
-sha256sum *.iso
+ls -lh "$ISO"
+sha256sum "$ISO"
 echo "DONE: $OUT_DIR/$ISO"

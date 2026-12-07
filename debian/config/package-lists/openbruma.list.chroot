@@ -118,8 +118,6 @@ firmware-realtek
 firmware-atheros
 firmware-brcm80211
 firmware-misc-nonfree
-intel-microcode
-amd64-microcode
 
 # OPSEC / anonymity
 tor

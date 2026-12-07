@@ -1,5 +1,20 @@
 ﻿# Changelog
 
+## [0.4.1] - 2026-12-06
+
+### Added
+- **arm64 (aarch64) build support** for the Debian/live-build image.
+  - `debian/auto/config` selects arch-specific bootloaders/kernel flavour via
+    `OPENBRUMA_ARCH` (`amd64` default, `arm64` supported).
+  - `debian/build.sh` accepts `ARCH=amd64|arm64` and names/logs output per arch.
+  - Arch-specific package list for x86-only microcode (`intel-microcode`,
+    `amd64-microcode`); common firmware/packages remain shared.
+  - Tor Browser bundling selects the correct upstream tarball for the target
+    arch (`x86_64`/`aarch64`) when available.
+  - AnonSurf (Parrot amd64 packages) is installed only on amd64 and skipped
+    gracefully on other architectures.
+  - Build/install docs updated for amd64 + arm64.
+
 ## [0.4.0] - 2026-11-26
 
 ### Added
