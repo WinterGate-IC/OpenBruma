@@ -65,31 +65,63 @@ done
 # ---------------------------------------------------------------------------
 # Tor Browser (bundled, unmodified upstream build)
 # ---------------------------------------------------------------------------
-TB_VER="16.0.3"
 TB_ARCH=""
 case "$(dpkg --print-architecture 2>/dev/null || uname -m)" in
   amd64|x86_64)  TB_ARCH="x86_64" ;;
   arm64|aarch64) TB_ARCH="aarch64" ;;
 esac
-if [ -n "$TB_ARCH" ]; then
-  TB_TAR="tor-browser-linux-${TB_ARCH}-${TB_VER}.tar.xz"
-  TB_URL="https://dist.torproject.org/torbrowser/${TB_VER}/${TB_TAR}"
-  if [ ! -x /opt/tor-browser/Browser/start-tor-browser ]; then
-    if curl -fsSL -o "/tmp/${TB_TAR}" "$TB_URL" >>"$LOG" 2>&1; then
-      tar -xJf "/tmp/${TB_TAR}" -C /opt >>"$LOG" 2>&1 || say "WARN tor browser extract failed"
-      rm -f "/tmp/${TB_TAR}"
-      found="$(find /opt -maxdepth 3 -type f -name start-tor-browser 2>/dev/null | head -1)"
-      if [ -n "$found" ]; then
-        tbroot="$(dirname "$(dirname "$found")")"
-        [ "$tbroot" = "/opt/tor-browser" ] || ln -sfn "$tbroot" /opt/tor-browser
-        # Tor Browser ships root-only perms; normal users must be able to run it.
-        chmod -R a+rX /opt/tor-browser 2>/dev/null || true
-        chmod 0755 "$found" 2>/dev/null || true
-        say "tor browser ${TB_VER} (${TB_ARCH}) installed"
-      fi
-    else
-      say "WARN tor browser download failed (${TB_ARCH})"
+
+resolve_tor_version() {
+  # Prefer the latest stable release from dist.torproject.org (no alpha/beta).
+  curl -fsSL 'https://dist.torproject.org/torbrowser/?C=M;O=D' 2>/dev/null \
+    | grep -oE 'href="[0-9]+\.[0-9.]+/?"' \
+    | sed -E 's#href="([^/"]+)/?"#\1#' \
+    | grep -Ev '[a-z]' \
+    | head -1
+}
+
+install_tor_browser() {
+  ver="$1"
+  tar="tor-browser-linux-${TB_ARCH}-${ver}.tar.xz"
+  url="https://dist.torproject.org/torbrowser/${ver}/${tar}"
+  if curl -fsSL -o "/tmp/${tar}" "$url" >>"$LOG" 2>&1; then
+    rm -rf /opt/tor-browser /opt/tor-browser-* 2>/dev/null || true
+    tar -xJf "/tmp/${tar}" -C /opt >>"$LOG" 2>&1 || { say "WARN tor browser extract failed (${ver})"; rm -f "/tmp/${tar}"; return 1; }
+    rm -f "/tmp/${tar}"
+    found="$(find /opt -maxdepth 3 -type f -name start-tor-browser 2>/dev/null | head -1)"
+    if [ -n "$found" ]; then
+      tbroot="$(dirname "$(dirname "$found")")"
+      [ "$tbroot" = "/opt/tor-browser" ] || ln -sfn "$tbroot" /opt/tor-browser
+      # Tor Browser ships root-only perms; normal users must be able to run it.
+      chmod -R a+rX /opt/tor-browser 2>/dev/null || true
+      find /opt/tor-browser -type f -name 'start-tor-browser*' -exec chmod 0755 {} + 2>/dev/null || true
+      find /opt/tor-browser -type f -name '*.so*' -exec chmod 0755 {} + 2>/dev/null || true
+      find /opt/tor-browser -type f -name 'firefox*' -exec chmod 0755 {} + 2>/dev/null || true
+      say "tor browser ${ver} (${TB_ARCH}) installed"
+      return 0
     fi
+    say "WARN tor browser extracted but start script missing (${ver})"
+    return 1
+  fi
+  say "WARN tor browser download failed (${ver} ${TB_ARCH})"
+  return 1
+}
+
+if [ -n "$TB_ARCH" ]; then
+  if [ ! -x /opt/tor-browser/Browser/start-tor-browser ]; then
+    TB_VER="$(resolve_tor_version || true)"
+    [ -n "$TB_VER" ] || TB_VER="16.0.4"
+    say "tor browser target version: ${TB_VER} (${TB_ARCH})"
+    install_tor_browser "$TB_VER" || {
+      # Fallback to a known-good version if latest resolution/download fails.
+      FALLBACK_VER="16.0.4"
+      if [ "$TB_VER" != "$FALLBACK_VER" ]; then
+        say "WARN retrying tor browser with fallback ${FALLBACK_VER}"
+        install_tor_browser "$FALLBACK_VER" || true
+      fi
+    }
+  else
+    say "tor browser already present"
   fi
 else
   say "WARN tor browser not available for this architecture"
@@ -98,11 +130,22 @@ fi
 cat > /usr/local/bin/torbrowser <<'EOF'
 #!/bin/sh
 # Tor Browser launcher (bundled upstream build).
-if [ -x /opt/tor-browser/Browser/start-tor-browser ]; then
-  exec /opt/tor-browser/Browser/start-tor-browser --detach "$@"
+set -eu
+TB_DIR=/opt/tor-browser
+TB_START=""
+for p in "$TB_DIR/Browser/start-tor-browser" "$TB_DIR/start-tor-browser"; do
+  if [ -x "$p" ]; then TB_START="$p"; break; fi
+done
+if [ -z "$TB_START" ]; then
+  TB_START="$(find /opt -maxdepth 4 -type f -name start-tor-browser 2>/dev/null | head -1)"
 fi
-echo "Tor Browser is not installed on this system." >&2
-exit 1
+if [ -z "$TB_START" ]; then
+  echo "Tor Browser is not installed on this system." >&2
+  echo "Try: curl -fsSL https://www.torproject.org/download/ (manual install) or reinstall OpenBruma with network access during build." >&2
+  exit 1
+fi
+cd "$(dirname "$TB_START")"
+exec ./start-tor-browser --detach "$@"
 EOF
 chmod 0755 /usr/local/bin/torbrowser
 
@@ -112,9 +155,10 @@ Type=Application
 Name=Tor Browser
 Comment=Private browsing over the Tor network
 Exec=/usr/local/bin/torbrowser
-Icon=/opt/tor-browser/Browser/browser/chrome/icons/default/default128.png
+Icon=web-browser
 Terminal=false
-Categories=X-OPSEC;Network;
+Categories=X-OPSEC;Network;WebBrowser;
+StartupNotify=true
 EOF
 
 # ---------------------------------------------------------------------------

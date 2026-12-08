@@ -1,5 +1,21 @@
 ﻿# Changelog
 
+## [0.4.2] - 2026-12-08
+
+### Fixed
+- **Tor Browser**: resolve the latest stable Tor Browser release dynamically at
+  build time (with fallback) instead of a hardcoded version that can disappear
+  from dist.torproject.org; verify download/extraction and fail gracefully with
+  a clear log message.
+- **Tor Browser launcher**: robust `torbrowser` wrapper finds the real
+  `start-tor-browser` location, runs it from its own directory, and reports a
+  clear error when the bundle is missing.
+- **Tor service**: enable `tor` by default so Tor/Onion/proxychains tooling works
+  out of the box in live/installed sessions (AnonSurf still controls transparent
+  routing explicitly).
+- **Tor Browser desktop entry**: use a safe icon/category set and startup
+  notification.
+
 ## [0.4.1] - 2026-12-06
 
 ### Added

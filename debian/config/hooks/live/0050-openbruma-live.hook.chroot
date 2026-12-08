@@ -12,11 +12,11 @@ EOF
 
 cat > /etc/os-release <<'EOF'
 NAME="OpenBruma"
-PRETTY_NAME="OpenBruma OSINT Edition 0.4.1"
+PRETTY_NAME="OpenBruma OSINT Edition 0.4.2"
 ID=openbruma
 ID_LIKE=debian
-VERSION_ID="0.4.1"
-VERSION="0.4.1 (trixie)"
+VERSION_ID="0.4.2"
+VERSION="0.4.2 (trixie)"
 VERSION_CODENAME=trixie
 HOME_URL="https://github.com/WinterGate-IC/OpenBruma"
 SUPPORT_URL="https://github.com/WinterGate-IC/OpenBruma/issues"
@@ -67,6 +67,7 @@ EOF
 systemctl enable NetworkManager || true
 systemctl enable lightdm || true
 systemctl enable bluetooth || true
+systemctl enable tor || true
 
 # Boot speed: services that are irrelevant on a live/OSINT desktop add
 # seconds of startup time. Masking them is safe (they stay installed).
