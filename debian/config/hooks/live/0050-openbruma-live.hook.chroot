@@ -370,6 +370,14 @@ gtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true
 chmod +x /usr/local/bin/openbruma-wic-app 2>/dev/null || true
 chmod +x /usr/local/bin/openbruma-set-wallpaper 2>/dev/null || true
 
+# Repository checkouts on some filesystems drop the executable bit. Normalize
+# the live launchers/helpers here so the image is identical regardless of how
+# the source tree was checked out. pkexec in particular refuses to run a
+# non-executable installer target.
+find /usr/local/bin -maxdepth 1 -type f -exec chmod 0755 {} + 2>/dev/null || true
+find /usr/lib/case-capsule -maxdepth 2 -type f -name '*.py' -exec chmod 0755 {} + 2>/dev/null || true
+find /usr/share/openbruma -maxdepth 2 -type f \( -name '*.py' -o -name '*.sh' \) -exec chmod 0755 {} + 2>/dev/null || true
+
 # Welcome script
 cat > /usr/local/bin/openbruma-welcome <<'EOF'
 #!/bin/sh
