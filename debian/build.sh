@@ -48,6 +48,13 @@ cp "$REPO_DIR/branding/openbruma-logo.svg" config/includes.chroot/usr/share/pixm
 
 # Run live-build
 lb clean --purge || true
+
+# auto/config is the source of truth for the profile (distribution, arch,
+# bootloaders). A checkout may not preserve its executable bit, and `lb build`
+# does not run auto/ by itself, so generate the configuration explicitly first.
+chmod +x auto/config
+lb config
+
 lb build 2>&1 | tee "/tmp/openbruma-debian-build-${ARCH}.log"
 
 # Collect ISO
