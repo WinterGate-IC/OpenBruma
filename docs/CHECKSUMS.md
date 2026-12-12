@@ -1,5 +1,33 @@
 ﻿# OpenBruma checksums
 
+## v0.4.3 (Debian edition, installer fix)
+
+### amd64
+
+openbruma-amd64.hybrid.iso
+SHA-256: 746c5ee857e6482e56418aabfa79fc8fffc11faa7efa3effc687b557051c7eae
+Size: 2,208,104,448 bytes (2.21 GB)
+Base: Debian 13 (trixie) x86_64, rebuilt from the 0.4.2 source
+Installer: Calamares (Guided, Custom and USB/Virtual Machine), hardened launcher
+Desktop: XFCE + LightDM, OpenBruma neon theme, custom application menu
+Root account: root / openbruma
+Live account: openbruma / openbruma
+Notes: installer launch wrapper (pkexec with sudo fallback), polkit Calamares
+rule, SETENV sudoers, executable-bit normalization.
+
+### arm64
+
+openbruma-arm64.hybrid.iso
+SHA-256: 46a87feefdd53616d5ded2ed84a784ad36dc5ed33f05b223ce0c696f977679a6
+Size: 2,753,429,504 bytes (2.75 GB)
+Base: Debian 13 (trixie) arm64, 0.4.2 image with the same installer fix
+Installer: Calamares (Guided, Custom and USB/Virtual Machine), hardened launcher
+Desktop: XFCE + LightDM, OpenBruma neon theme, custom application menu
+Root account: root / openbruma
+Live account: openbruma / openbruma
+Notes: Tor Browser 16.0.4 bundled; tor service enabled by default; Tor launcher
+hardened.
+
 ## v0.4.2 (Debian edition, arm64)
 
 openbruma-arm64.hybrid.iso

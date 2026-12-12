@@ -61,8 +61,9 @@ The full, unsplit ISO is also available directly at
 Each release provides:
 
 - `openbruma-<arch>.hybrid.iso.part-*` - the ISO split into 250 MB parts (`amd64` or `arm64`)
-  (GitHub caps each release asset at 2 GiB and the image is ~2.5 GB), plus
-- `SHA256SUMS.debian`, `SHA256SUMS.parts` and `REASSEMBLE.txt`.
+  (GitHub caps each release asset at 2 GiB and the images are ~2.2-2.8 GB), plus
+- `SHA256SUMS.amd64` / `SHA256SUMS.arm64`, `SHA256SUMS.parts` and
+  `REASSEMBLE.txt`.
 
 Verify before booting:
 
@@ -70,7 +71,7 @@ Verify before booting:
 cat openbruma-amd64.hybrid.iso.part-* > openbruma-amd64.hybrid.iso
 # (for arm64, use the arm64 part names)
 sha256sum -c SHA256SUMS.parts
-sha256sum openbruma-<arch>.hybrid.iso   # see SHA256SUMS.debian
+sha256sum openbruma-<arch>.hybrid.iso   # see SHA256SUMS.amd64 or .arm64
 ```
 
 Write the image with `dd`, balenaEtcher, Rufus (DD mode) or Ventoy. The ISO is
