@@ -34,21 +34,55 @@ echo "openbruma:openbruma" | chpasswd || true
 # Documented live/root credentials: root / openbruma
 echo "root:openbruma" | chpasswd || true
 
-# Passwordless sudo for live user
+# Passwordless sudo for live user. SETENV lets the installer inherit DISPLAY
+# and XAUTHORITY when the pkexec path falls back to sudo.
 mkdir -p /etc/sudoers.d
-echo "openbruma ALL=(ALL:ALL) NOPASSWD:ALL" > /etc/sudoers.d/openbruma
+echo "openbruma ALL=(ALL:ALL) NOPASSWD:SETENV:ALL" > /etc/sudoers.d/openbruma
 chmod 440 /etc/sudoers.d/openbruma
 
 # Let the live user start Calamares through pkexec without an extra prompt.
 mkdir -p /etc/polkit-1/rules.d
 cat > /etc/polkit-1/rules.d/49-openbruma-live.rules <<'EOF'
 polkit.addRule(function(action, subject) {
-  if (action.id == "org.freedesktop.policykit.exec" &&
+  if ((action.id == "org.freedesktop.policykit.exec" ||
+       action.id == "com.github.calamares.calamares") &&
       subject.user == "openbruma") {
     return polkit.Result.YES;
   }
 });
 EOF
+
+# Installer launcher: grant root X access, run the selected installer through
+# pkexec, and fall back to the live user's passwordless sudo if polkit is
+# unavailable. Keeps the desktop entries free of shell-quoting tricks.
+cat > /usr/local/bin/openbruma-install-launch <<'EOF'
+#!/bin/sh
+# OpenBruma live installer launcher (runs as the live user).
+# Grants root X access, then runs the selected installer through pkexec.
+# Falls back to the live user's passwordless sudo if pkexec is unavailable.
+set -u
+SCRIPT="${1:-}"
+case "$SCRIPT" in
+  /usr/local/bin/openbruma-install-guided|/usr/local/bin/openbruma-install-custom|/usr/local/bin/openbruma-install-removable) ;;
+  *) echo "usage: $0 /usr/local/bin/openbruma-install-{guided,custom,removable}" >&2; exit 2 ;;
+esac
+LOG="${XDG_CACHE_HOME:-$HOME/.cache}/openbruma-installer.log"
+mkdir -p "$(dirname "$LOG")" 2>/dev/null || true
+exec >>"$LOG" 2>&1
+echo "=== $(date -Is) launching $SCRIPT as $(id -un) ==="
+xhost +si:localuser:root >/dev/null 2>&1 || true
+/usr/bin/pkexec "$SCRIPT"
+rc=$?
+if [ "$rc" -eq 126 ] || [ "$rc" -eq 127 ]; then
+  echo "pkexec failed rc=$rc; trying sudo"
+  /usr/bin/sudo -n -E "$SCRIPT"
+  rc=$?
+fi
+xhost -si:localuser:root >/dev/null 2>&1 || true
+echo "=== $(date -Is) installer exit rc=$rc ==="
+exit "$rc"
+EOF
+chmod 0755 /usr/local/bin/openbruma-install-launch
 
 # Autologin (lightdm) and XFCE session
 mkdir -p /etc/lightdm/lightdm.conf.d
@@ -176,7 +210,7 @@ cat > /usr/share/applications/openbruma-installer-guided.desktop <<'EOF'
 Type=Application
 Name=Install OpenBruma (Guided)
 Comment=Guided install: erase the selected disk and install OpenBruma
-Exec=pkexec /usr/local/bin/openbruma-install-guided
+Exec=/usr/local/bin/openbruma-install-launch /usr/local/bin/openbruma-install-guided
 Icon=calamares
 Terminal=false
 Categories=System;
@@ -188,7 +222,7 @@ cat > /usr/share/applications/openbruma-installer-custom.desktop <<'EOF'
 Type=Application
 Name=Install OpenBruma (Custom)
 Comment=Custom install: manual partitioning and advanced options
-Exec=pkexec /usr/local/bin/openbruma-install-custom
+Exec=/usr/local/bin/openbruma-install-launch /usr/local/bin/openbruma-install-custom
 Icon=calamares
 Terminal=false
 Categories=System;
@@ -200,7 +234,7 @@ cat > /usr/share/applications/openbruma-installer-removable.desktop <<'EOF'
 Type=Application
 Name=Install OpenBruma (USB / Virtual Machine)
 Comment=Guided install to a USB stick or a VirtualBox/VMware virtual disk
-Exec=pkexec /usr/local/bin/openbruma-install-removable
+Exec=/usr/local/bin/openbruma-install-launch /usr/local/bin/openbruma-install-removable
 Icon=calamares
 Terminal=false
 Categories=System;
@@ -213,6 +247,15 @@ cp /usr/share/applications/openbruma-installer-removable.desktop /etc/skel/Deskt
 cp /usr/share/applications/openbruma-themes.desktop /etc/skel/Desktop/
 cp /usr/share/applications/umbraforge.desktop /etc/skel/Desktop/WIC-UmbraForge.desktop 2>/dev/null || true
 chmod +x /etc/skel/Desktop/*.desktop
+
+# Debian's calamares package ships an add-calamares-desktop-icon helper with a
+# shell syntax error (`): do` instead of `); do`). It aborts when the live
+# session tries to pre-seed the "Install Debian" icon, so patch it in place.
+if [ -f /usr/bin/add-calamares-desktop-icon ]; then
+  sed -i "s/| awk '{print \$3}'): do/| awk '{print \$3}'); do/" /usr/bin/add-calamares-desktop-icon || true
+  chmod 0755 /usr/bin/add-calamares-desktop-icon || true
+fi
+
 ln -sfn /usr/share/backgrounds/openbruma /etc/skel/Desktop/Wallpapers
 
 # The live user already exists, so its home was created before the desktop

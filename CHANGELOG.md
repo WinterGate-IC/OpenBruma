@@ -1,5 +1,27 @@
 ﻿# Changelog
 
+## [0.4.3] - 2026-12-12
+
+### Fixed
+- **Live installer reliability (amd64 + arm64)**: run the selected installer
+  through a new `openbruma-install-launch` wrapper that grants root X access,
+  calls Calamares via `pkexec`, and falls back to the live user's passwordless
+  sudo if polkit is unavailable.
+- **polkit**: authorize both `org.freedesktop.policykit.exec` and
+  `com.github.calamares.calamares` for the live user.
+- **sudoers**: keep `SETENV` on the live user's passwordless rule so the
+  installer inherits the display environment on the sudo fallback path.
+- **Desktop entries**: point the guided/custom/removable installer launchers at
+  the wrapper instead of calling `pkexec` directly.
+- **add-calamares-desktop-icon**: fix an upstream shell syntax error
+  (`): do` → `); do`) that aborted the helper.
+
+### Notes
+- v0.4.3 is a release revision of the 0.4.2 userland with the installer fix
+  applied to both architectures. `os-release` reports 0.4.2. The amd64 image is
+  rebuilt from the 0.4.2 source; the arm64 image is the 0.4.2 build with the
+  same installer fix.
+
 ## [0.4.2] - 2026-12-08
 
 ### Fixed
